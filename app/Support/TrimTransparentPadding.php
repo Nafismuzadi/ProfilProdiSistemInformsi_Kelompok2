@@ -17,6 +17,10 @@ class TrimTransparentPadding
             return;
         }
 
+        if (strtolower(pathinfo($absolutePath, PATHINFO_EXTENSION)) !== 'png') {
+            return;
+        }
+
         $image = @imagecreatefrompng($absolutePath);
 
         if (! $image) {

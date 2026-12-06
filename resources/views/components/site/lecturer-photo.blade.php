@@ -28,7 +28,7 @@
     @if ($lecturer->fotoUrl())
         <img src="{{ $lecturer->fotoUrl() }}"
              alt="Foto {{ $lecturer->nama_lengkap }}"
-             class="absolute inset-0 z-10 h-full w-full origin-bottom scale-110 object-contain object-bottom"
+             class="absolute inset-0 z-10 h-full w-full {{ $isTransparentPng ? 'origin-bottom scale-110 object-contain object-bottom' : 'object-cover object-top' }}"
              @if ($isTransparentPng) style="filter: drop-shadow(3px 3px 0 rgba(29, 41, 57, 0.28));" @endif
              loading="lazy">
     @else

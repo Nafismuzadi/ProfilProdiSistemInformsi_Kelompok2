@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Lecturers\Schemas;
 
 use App\Filament\Support\ScholarFetchAction;
-use App\Rules\TransparentPng;
+use App\Rules\LecturerPhoto;
 use App\Support\AcademicOptions;
 use App\Support\MediaDisk;
 use App\Support\TrimTransparentPadding;
@@ -15,6 +15,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -39,20 +40,33 @@ class LecturerForm
                     ->columnSpanFull()
                     ->schema([
                         FileUpload::make('foto_path')
-                            ->label('Foto Dosen (PNG transparan)')
-                            ->avatar()
+                            ->label('Foto Dosen')
+                            ->helperText('PNG dengan background dihapus memberi hasil paling rapi. JPG/WebP tetap diterima.')
                             ->image()
-                            ->acceptedFileTypes(['image/png'])
-                            ->rules([new TransparentPng])
+                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                            ->rules([new LecturerPhoto])
                             ->disk(MediaDisk::name())
                             ->directory('lecturers/photos')
                             ->visibility('public')
-                            ->maxSize(4096)
+                            ->maxSize(10240)
+                            ->imagePreviewHeight('260')
                             ->saveUploadedFileUsing(function (FileUpload $component, TemporaryUploadedFile $file): ?string {
                                 $path = $component->saveUploadedFile($file);
 
                                 if ($path !== null) {
-                                    TrimTransparentPadding::apply($component->getDisk()->path($path));
+                                    $absolutePath = $component->getDisk()->path($path);
+
+                                    if (str_ends_with(strtolower($path), '.png')) {
+                                        TrimTransparentPadding::apply($absolutePath);
+
+                                        if (LecturerPhoto::isOpaquePng($absolutePath)) {
+                                            Notification::make()
+                                                ->title('Foto tanpa background transparan')
+                                                ->body('Foto tetap tersimpan. Hapus background PNG agar tampil lebih rapi.')
+                                                ->warning()
+                                                ->send();
+                                        }
+                                    }
                                 }
 
                                 return $path;
