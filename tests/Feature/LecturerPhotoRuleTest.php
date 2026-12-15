@@ -37,9 +37,19 @@ class LecturerPhotoRuleTest extends TestCase
         $this->assertFalse($this->passes(File::image('foto.gif', 400, 500)));
     }
 
-    public function test_rejects_image_smaller_than_200x200(): void
+    public function test_rejects_image_smaller_than_100x100(): void
     {
-        $this->assertFalse($this->passes(File::image('foto.jpg', 150, 150)));
+        $this->assertFalse($this->passes(File::image('foto.jpg', 80, 80)));
+    }
+
+    public function test_accepts_image_at_minimum_100x100(): void
+    {
+        $this->assertTrue($this->passes(File::image('foto.jpg', 100, 100)));
+    }
+
+    public function test_accepts_small_webp_200x200(): void
+    {
+        $this->assertTrue($this->passes(File::image('foto.webp', 200, 200)));
     }
 
     public function test_rejects_non_image_file(): void

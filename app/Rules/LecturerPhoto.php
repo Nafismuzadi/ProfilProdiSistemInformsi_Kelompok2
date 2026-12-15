@@ -13,9 +13,9 @@ use Illuminate\Http\UploadedFile;
  */
 class LecturerPhoto implements ValidationRule
 {
-    private const MIN_WIDTH = 200;
+    private const MIN_WIDTH = 100;
 
-    private const MIN_HEIGHT = 200;
+    private const MIN_HEIGHT = 100;
 
     /**
      * @var array<int, string>
@@ -43,7 +43,7 @@ class LecturerPhoto implements ValidationRule
         }
 
         if ($info[0] < self::MIN_WIDTH || $info[1] < self::MIN_HEIGHT) {
-            $fail('Ukuran foto minimal 200x200 piksel.');
+            $fail('Ukuran foto minimal 100x100 piksel.');
         }
     }
 

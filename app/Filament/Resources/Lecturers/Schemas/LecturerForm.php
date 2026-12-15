@@ -48,7 +48,7 @@ class LecturerForm
                             ->disk(MediaDisk::name())
                             ->directory('lecturers/photos')
                             ->visibility('public')
-                            ->maxSize(10240)
+                            ->maxSize(20480)
                             ->imagePreviewHeight('260')
                             ->saveUploadedFileUsing(function (FileUpload $component, TemporaryUploadedFile $file): ?string {
                                 $path = $component->saveUploadedFile($file);
@@ -57,9 +57,9 @@ class LecturerForm
                                     $absolutePath = $component->getDisk()->path($path);
 
                                     if (str_ends_with(strtolower($path), '.png')) {
-                                        TrimTransparentPadding::apply($absolutePath);
+                                        $wasTrimmed = TrimTransparentPadding::apply($absolutePath);
 
-                                        if (LecturerPhoto::isOpaquePng($absolutePath)) {
+                                        if (! $wasTrimmed && LecturerPhoto::isOpaquePng($absolutePath)) {
                                             Notification::make()
                                                 ->title('Foto tanpa background transparan')
                                                 ->body('Foto tetap tersimpan. Hapus background PNG agar tampil lebih rapi.')
