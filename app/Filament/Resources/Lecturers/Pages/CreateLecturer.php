@@ -3,11 +3,14 @@
 namespace App\Filament\Resources\Lecturers\Pages;
 
 use App\Filament\Resources\Lecturers\LecturerResource;
+use App\Filament\Support\NotifiesPhotoValidationErrors;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateLecturer extends CreateRecord
 {
+    use NotifiesPhotoValidationErrors;
+
     protected static string $resource = LecturerResource::class;
 
     /**

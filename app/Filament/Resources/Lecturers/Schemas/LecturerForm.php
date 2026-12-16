@@ -41,10 +41,25 @@ class LecturerForm
                     ->schema([
                         FileUpload::make('foto_path')
                             ->label('Foto Dosen')
-                            ->helperText('PNG dengan background dihapus memberi hasil paling rapi. JPG/WebP tetap diterima.')
+                            ->helperText('PNG dengan background dihapus memberi hasil paling rapi. JPG/WebP diterima, foto HEIC dari iPhone dikonversi otomatis. Minimal 100×100 piksel, maksimal 20 MB.')
                             ->image()
-                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                            ->mimeTypeMap([
+                                'heic' => 'image/heic',
+                                'heif' => 'image/heif',
+                                'jpg' => 'image/jpeg',
+                                'jpeg' => 'image/jpeg',
+                                'jpe' => 'image/jpeg',
+                                'jfif' => 'image/jpeg',
+                                'png' => 'image/png',
+                                'webp' => 'image/webp',
+                            ])
                             ->rules([new LecturerPhoto])
+                            ->validationMessages([
+                                'max' => 'Ukuran foto maksimal 20 MB.',
+                                'mimetypes' => 'Format foto harus PNG, JPG, atau WebP.',
+                                'uploaded' => 'Foto gagal diunggah. Pastikan ukuran file di bawah 20 MB.',
+                                'file' => 'Foto harus berupa file gambar.',
+                            ])
                             ->disk(MediaDisk::name())
                             ->directory('lecturers/photos')
                             ->visibility('public')

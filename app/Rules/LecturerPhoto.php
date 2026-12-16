@@ -34,16 +34,32 @@ class LecturerPhoto implements ValidationRule
             return; // biarkan rule lain yang menangani file hilang
         }
 
+        $extension = $value instanceof UploadedFile
+            ? strtolower($value->getClientOriginalExtension())
+            : '';
+
+        if (in_array($extension, ['heic', 'heif'], true)) {
+            $fail('Foto HEIC gagal dikonversi otomatis. Coba unggah ulang, atau ubah ke JPG/PNG.');
+
+            return;
+        }
+
         $info = @getimagesize($path);
 
-        if (! $info || ! array_key_exists($info[2], self::ALLOWED_TYPES)) {
-            $fail('Foto harus berupa PNG, JPG, atau WebP.');
+        if (! $info) {
+            $fail('File foto tidak dapat dibaca atau rusak. Coba simpan ulang sebagai JPG/PNG.');
+
+            return;
+        }
+
+        if (! array_key_exists($info[2], self::ALLOWED_TYPES)) {
+            $fail('Format foto tidak didukung. Gunakan PNG, JPG, atau WebP.');
 
             return;
         }
 
         if ($info[0] < self::MIN_WIDTH || $info[1] < self::MIN_HEIGHT) {
-            $fail('Ukuran foto minimal 100x100 piksel.');
+            $fail("Ukuran foto terlalu kecil ({$info[0]}×{$info[1]} piksel). Minimal 100×100 piksel.");
         }
     }
 

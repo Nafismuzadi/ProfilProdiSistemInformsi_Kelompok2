@@ -10,6 +10,7 @@ use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Models\Lecturer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -28,6 +29,19 @@ class FormValidationTest extends TestCase
             'nidn' => '0123456789',
             'nama' => 'Budi Santoso',
         ], $overrides);
+    }
+
+    public function test_photo_rejection_shows_danger_notification(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(CreateLecturer::class)
+            ->fillForm($this->lecturerPayload([
+                'foto_path' => UploadedFile::fake()->image('foto.gif', 400, 500),
+            ]))
+            ->call('create')
+            ->assertHasFormErrors(['foto_path'])
+            ->assertNotified('Foto ditolak');
     }
 
     public function test_tanggal_lahir_cannot_be_in_the_future(): void

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Lecturers\Pages;
 
 use App\Filament\Resources\Lecturers\LecturerResource;
+use App\Filament\Support\NotifiesPhotoValidationErrors;
 use App\Services\Scholar\ScholarException;
 use App\Services\Scholar\ScholarService;
 use Filament\Actions\Action;
@@ -14,6 +15,8 @@ use Filament\Resources\Pages\EditRecord;
 
 class EditLecturer extends EditRecord
 {
+    use NotifiesPhotoValidationErrors;
+
     protected static string $resource = LecturerResource::class;
 
     /**
